@@ -39,8 +39,15 @@ usePageMeta({
 // Local, possibly-flipped status: the countdown reaching zero switches the
 // displayed state to "en_vente" for everyone at the same instant (date-driven,
 // never the visitor's clock/IP) without a page reload.
-const status = ref(city.value.status)
-watch(city, (c) => (status.value = c.status))
+// An opening date already in the past starts as "en_vente" straight away
+// (SSR included), otherwise the countdown flashed for an instant before the
+// browser-side reached-zero flipped it (same fix as NewHomepage, 2026-12-10).
+function initialStatus(c: typeof city.value) {
+  if (c.status === 'confirmee' && c.openingAt && new Date(c.openingAt).getTime() <= Date.now()) return 'en_vente'
+  return c.status
+}
+const status = ref(initialStatus(city.value))
+watch(city, (c) => (status.value = initialStatus(c)))
 
 function countryName() {
   return countryNameByCode(city.value.countryCode, locale.value)

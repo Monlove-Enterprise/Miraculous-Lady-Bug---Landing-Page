@@ -27,7 +27,12 @@ function onGenericBuyTicketsClick() {
 // october 23rd at 10am ET". GENERAL_ON_SALE_AT is the single source of
 // truth, shared with the server-side presale-code email gate
 // (server/api/subscribe.post.ts) so they can't drift apart.
-const onSaleReached = ref(false)
+// Initialised from the clock (on the server during SSR too), not `false`:
+// starting at false rendered the banner + a 0/00/00/00 countdown in the SSR
+// HTML, which only disappeared once CityCountdown mounted in the browser and
+// emitted reached-zero, so it flashed on every load after the on-sale date
+// (Math, 2026-12-10: "like if the countdown appears for an instant").
+const onSaleReached = ref(Date.now() >= GENERAL_ON_SALE_AT)
 
 // Mobile trailer tap-to-fullscreen — see template comment by trailer-embed__mobile-wrap.
 const MOBILE_TRAILER_ID = 'mIxEgeRMiag'
